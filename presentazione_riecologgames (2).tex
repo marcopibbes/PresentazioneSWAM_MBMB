@@ -1,0 +1,816 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts,amsmath,oldgerm}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{etoolbox} % Pacchetto per gestire i ganci degli ambienti
+\usetheme{sintef}
+
+\usefonttheme[onlymath]{serif}
+
+\titlebackground*{assets/background}
+
+% Configurazione globale dei bullet (sfondo bianco -> bullet blu/maincolor)
+\setbeamercolor{itemize item}{fg=maincolor}
+\setbeamercolor{itemize subitem}{fg=maincolor}
+\setbeamercolor{itemize subsubitem}{fg=maincolor}
+
+% Cambia automaticamente il colore dei bullet in bianco nei blocchi colorati
+\AtBeginEnvironment{colorblock}{
+  \setbeamercolor{itemize item}{fg=white}
+  \setbeamercolor{itemize subitem}{fg=white}
+  \setbeamercolor{itemize subsubitem}{fg=white}
+}
+
+% Configurazione ottimizzata per evitare il testo bianco su sfondo bianco nei codici
+\lstset{
+  basicstyle=\ttfamily\tiny\color{black}, % Forza il testo in nero indipendentemente dal blocco
+  keywordstyle=\color{maincolor}\bfseries,
+  commentstyle=\color{gray},
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{white},
+  rulecolor=\color{maincolor!30},
+  extendedchars=false,
+  inputencoding=utf8,
+  xleftmargin=0.8em,                      % Margini interni ottimizzati per le colonne strette
+  framexleftmargin=0.3em,
+  xrightmargin=0.5em,
+  aboveskip=0.5em,
+  belowskip=0.5em
+}
+
+\title{RiecologGames}
+\subtitle{Progetto di una Web Application RESTful per un negozio di prodotti videoludici}
+\author{Marco Bardazzi \and Mattia Baroncelli}
+\date{Software Architectures and Methodologies --- A.A.\ 2025/2026}
+
+\begin{document}
+\maketitle
+
+% INDICE
+\begin{frame}{Indice}
+  \framesubtitle{Cosa Vedremo}
+\begin{itemize}
+  \item Introduzione al progetto
+  \item Analisi dei requisiti
+  \item Use Case Diagrams
+  \item Struttura del software
+  \item Backend
+  \item Considerazioni architetturali
+  \item Frontend
+\end{itemize}
+
+\end{frame}
+
+% CAP 1 - INTRODUZIONE
+\begin{chapter}[assets/background_negative]{}{Introduzione}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\footlinecolor{maincolor}
+\begin{frame}{RiecologGames}
+  \framesubtitle{Panoramica}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+  Un sistema gestionale completo per una \textbf{catena di negozi di videogiochi}.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Gestione prodotti, magazzino e clienti
+    \item Interfaccia web dedicata per ogni ruolo
+    \item Architettura \textbf{RESTful} a tre livelli
+  \end{itemize}
+  \vspace{0.8em}
+  Tre attori principali:
+  \begin{itemize}
+    \item \textbf{Cliente} --- prenota e acquista prodotti
+    \item \textbf{Dipendente} --- gestisce il magazzino
+    \item \textbf{Amministratore} --- supervisione della catena
+  \end{itemize}
+\end{column}
+
+
+\begin{column}{0.38\textwidth}
+\begin{colorblock}[white]{maincolor}{Tecnologie Utilizzate}
+\small
+\textbf{Backend}\\
+Java Spring Boot \textperiodcentered{} 
+Spring Security \textperiodcentered{} JPA \textperiodcentered{} 
+MySQL\\[1.3em]
+\textbf{Frontend}\\
+React + Vite \textperiodcentered{} 
+Bootstrap \textperiodcentered{} Axios\\[1.3em]
+\textbf{Tools}\\
+Postman \textperiodcentered{} StarUML \textperiodcentered{} 
+MySQL Workbench \textperiodcentered{}  Hamachi
+\end{colorblock}
+\end{column}
+
+\end{columns}
+\end{frame}
+
+% CAP 2 - ANALISI DEI REQUISITI
+\begin{chapter}[assets/background_negative]{}{Analisi dei Requisiti}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\begin{frame}{Requisiti di progetto}
+  \framesubtitle{Requisiti funzionali}
+Di seguito alcuni dei requisiti funzionali chiave del sistema, organizzati per attore:
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\begin{colorblock}[white]{maincolor}{Cliente}
+\begin{itemize}
+  \item Registrazione
+  \item Ricerca prodotti
+  \item Prenotazione
+  \item Acquisto
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.33\textwidth}
+\begin{colorblock}[white]{maincolor}{Dipendente}
+\begin{itemize}
+  \item Visualizza magazzino
+  \item Registra arrivo merce
+  \item Richiede prodotti
+  \item Gestisce resi
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.33\textwidth}
+\begin{colorblock}[white]{maincolor}{Amministratore}
+\begin{itemize}
+  \item Aggiunge prodotti
+  \item Gestisce dipendenti
+  \item Aggiunge negozi
+  \item Modifica record prodotti
+\end{itemize}
+\end{colorblock}
+\end{column}
+\end{columns}
+\vspace{1.5em}
+\textbf{Azioni comuni a tutti} Login, Logout, Visualizzazione del profilo.
+\end{frame}
+
+\begin{frame}{Requisiti di progetto}
+  \framesubtitle{Requisiti non funzionali}
+  Di seguito alcuni dei requisiti non funzionali chiave del sistema, organizzati per categoria:
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{Scalabilit\`a}
+\begin{itemize}
+  \item Architettura RESTful (NFR1)
+  \item Moduli aggiuntivi senza modifiche strutturali (NFR2)
+\end{itemize}
+\end{colorblock}
+\vspace{0.4em}
+\begin{colorblock}[white]{maincolor}{Usabilit\`a}
+\begin{itemize}
+  \item Interfaccia intuitiva (NFR7)
+  \item Feedback chiari e tempestivi (NFR8)
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{Sicurezza}
+\begin{itemize}
+  \item Autenticazione con credenziali (NFR3)
+  \item RBAC --- Role-Based Access Control (NFR5/6)
+\end{itemize}
+\end{colorblock}
+\vspace{0.4em}
+\begin{colorblock}[white]{maincolor}{Manutenibilit\`a}
+\begin{itemize}
+  \item Codice modulare (NFR10)
+  \item Documentazione chiara (NFR11)
+\end{itemize}
+\end{colorblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% CAP 3 - USE CASE DIAGRAMS
+\begin{chapter}[assets/background_negative]{}{Use Case Diagrams}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\begin{frame}{Panoramica degli attori}
+\framesubtitle{Use Case Diagrams}
+Il sistema prevede \textbf{tre attori} con responsabilit\`a distinte e crescenti:
+\vspace{0.5em}
+\begin{itemize}
+  \item \textbf{Customer} --- operazioni orientate all'acquisto e alla prenotazione personale
+  \item \textbf{Employee} --- gestione operativa del punto vendita
+  \item \textbf{Admin} --- controllo strategico dell'intera catena
+\end{itemize}
+\vspace{1em}
+Di seguito il diagramma realizzato secondo lo standard \textbf{UML} con StarUML.\\
+\end{frame}
+
+\begin{frame}{Diagramma UML}
+  \framesubtitle{Use Case Diagrams}
+\begin{center}
+\includegraphics[width=\textwidth,height=1.08\textheight,keepaspectratio]{assets/usecase}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}{Caso d'uso Cliente - Prenota prodotto}
+   \framesubtitle{Use Case Diagrams}
+\begin{center}
+\includegraphics[width=\textwidth,height=1.08\textheight,keepaspectratio]{assets/uc1.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Caso d'uso Dipendente --- Aggiungi al magazzino}
+   \framesubtitle{Use Case Diagrams}
+\begin{center}
+\includegraphics[width=\textwidth,height=1.08\textheight,keepaspectratio]{assets/uc2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Altri casi d'uso}
+   \framesubtitle{Use Case Diagrams}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{UC-3 / UC-4: Magazzino}
+\begin{itemize}\small
+  \item \textbf{View Storage}: lista completa prodotti (POST)
+  \item \textbf{Add Product}: registra arrivo merce (POST)
+  \item \textbf{Request Product}: richiede ordine (POST)
+\end{itemize}
+\end{colorblock}
+\vspace{0.4em}
+\begin{colorblock}[white]{maincolor}{UC-2: Search Product}
+\begin{itemize}\small
+  \item Click su ``Cerca''
+  \item Inserisce il nome del prodotto
+  \item Il sistema mostra i dettagli
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{UC-7: Create Detail (Admin)}
+\begin{itemize}\small
+  \item Inserisce un nuovo prodotto nel catalogo globale
+  \item Specifica nome, prezzo, categoria e attributi
+  \item Richiesta REST: \textbf{POST}
+\end{itemize}
+\end{colorblock}
+\vspace{0.59em}
+\begin{colorblock}[white]{sintefblu1}{Autorizzazione RBAC}
+Solo i ruoli abilitati possono eseguire operazioni privilegiate (tramite il costrutto \texttt{@PreAuthorize}).
+\end{colorblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% CAP 4 - STRUTTURA DEL SOFTWARE
+\begin{chapter}[assets/background_negative]{}{Struttura del Software}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\begin{frame}{Package diagram}
+  \framesubtitle{Struttura del Software}
+\begin{center}
+\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{assets/package}
+\end{center}
+\end{frame}
+
+\begin{frame}{I package del sistema}
+  \framesubtitle{Struttura del Software}
+\begin{itemize}
+  \item \textbf{domainModel}: Classi Java mappate sulle tabelle del Database.
+  \item \textbf{controller}: Modella la logica REST. Comunica con i \texttt{service}.
+  \item \textbf{service}: Implementa i metodi CRUD e logica di business.
+  \item \textbf{dto}: Data Transfer Object; disaccoppia \texttt{domainModel} e \texttt{controller}.
+  \item \textbf{mapper}: Converte in modo bidirezionale Entit\`a in oggetti DTO.
+  \item \textbf{repository}: Contiene le interfacce JPA Repository per l'accesso al Database.
+  \item \textbf{security}: Permette l'autenticazione JWT e autorizzazione RBAC.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Domain Model --- struttura delle entit\`a}
+  \framesubtitle{Struttura del Software}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\linewidth,keepaspectratio]{assets/domainmodel}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{colorblock}[white]{maincolor}{Entit\`a principali}
+\begin{itemize}\small
+  \item \textbf{AbstractProduct} (astratta)\\
+        $\hookrightarrow$ \texttt{Game}, \texttt{Console}, \texttt{Accessory}
+  \item \textbf{InStoreProduct}: singola unit\`a fisicamente presente
+  \item \textbf{User}: il cui ruolo viene assegnato tramite \texttt{enum Role}
+  \item \textbf{Store}: punto vendita della catena
+\end{itemize}
+\end{colorblock}
+\vspace{0.5em}
+\small
+- \textbf{Esempio:} ``Crash Bandicoot'' \`e un \texttt{AbstractProduct} (\texttt{Game}).\\
+- 10 copie fisiche $\Rightarrow$ 10 oggetti \texttt{InStoreProduct}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Architettura 3-tier}
+  \framesubtitle{Struttura del Software}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=1\textheight,keepaspectratio]{assets/3tier}
+\end{column}
+\begin{column}{0.52\textwidth}
+\begin{block}{Livello 1 --- Presentazione}
+Frontend React + Vite; comunica via REST/HTTP
+\end{block}
+\vspace{0.4em}
+\begin{block}{Livello 2 --- Business Logic}
+Controller $\to$ Service $\to$ Mapper\\
+Nessun accesso diretto al DB dai controller
+\end{block}
+\vspace{0.4em}
+\begin{block}{Livello 3 --- Accesso ai dati}
+Repository JPA $\leftrightarrow$ MySQL DBMS
+\end{block}
+\vspace{0.8em}
+\small
+
+\end{column}
+\end{columns}
+\end{frame}
+
+% CAP 5 - BACKEND
+\begin{chapter}[assets/background_negative]{}{Backend}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\begin{frame}{Service }
+  \framesubtitle{Backend}
+Ogni classe di servizio:
+\begin{itemize}
+  \item Identificata dal contenitore Spring con \texttt{@Service}
+  \item Comunica con uno o pi\`u \textbf{Repository JPA}
+  \item Restituisce \textbf{DTO} ai controller (mai le entit\`a direttamente)
+\end{itemize}
+\vspace{1em}
+\begin{columns}[T]
+\begin{column}{0.237\textwidth}
+\begin{block}{\small AbstractProductService}
+\scriptsize CRUD su Game, Console, Accessory
+\end{block}
+\end{column}
+\begin{column}{0.235\textwidth}
+\begin{block}{\small InStoreProductService}
+\scriptsize Richiesta, prenotazione, arrivo, vendita
+\end{block}
+\end{column}
+\begin{column}{0.235\textwidth}
+\begin{block}{\small UserService}
+\scriptsize Registrazione, login JWT, whoAmI
+\end{block}
+\end{column}
+\begin{column}{0.235\textwidth}
+\begin{block}{\small StoreService}
+\scriptsize Creazione e ricerca punti vendita
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{InStoreProductService - Esempio}
+  \framesubtitle{Backend}
+\begin{block}{Registrazione della vendita di un prodotto}
+\begin{lstlisting}[language=Java]
+@Override
+public void soldProduct(Long id) {
+    InStoreProduct product = inStoreProductRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException(
+            "Product not found with id: " + id));
+    product.setSold(true);
+    inStoreProductRepository.save(product);
+}
+\end{lstlisting}
+\end{block}
+\vspace{0.5em}
+\small
+Pattern seguito: \textbf{find} $\to$ \textbf{mutate} $\to$ \textbf{save}.\\
+Eccezioni runtime tornano al controller che risponde con HTTP 4xx/5xx.
+\end{frame}
+
+\begin{frame}[fragile]{UserService - Esempio}
+  \framesubtitle{Backend}
+\begin{block}{Registrazione di un nuovo cliente}
+\begin{lstlisting}[language=Java]
+@Override
+public UserDTO registerCustomer(RegisterRequest req) {
+    if (userRepository.findByUsername(
+            req.username()).isPresent())
+        throw new RuntimeException(
+            "Username gia' esistente!");
+    User user = new User();
+    user.setUsername(req.username());
+    user.setPassword(
+        passwordEncoder.encode(req.password()));
+    user.setRole(Role.CUSTOMER);
+    user.setEmail(req.email());
+    user.setFirstName(req.firstName());
+    user.setLastName(req.lastName());
+    return userMapper.toDTO(
+        userRepository.save(user));
+}
+\end{lstlisting}
+\end{block}
+\vspace{0.3em}
+\small
+La password viene \textbf{hashata} prima del salvataggio.
+\end{frame}
+
+\begin{frame}{Controller}
+  \framesubtitle{Backend}
+\begin{itemize}
+  \item Annotati con \texttt{@RestController} e \texttt{@RequestMapping}
+  \item Endpoint protetti da \texttt{@PreAuthorize("hasRole(...)")} 
+  \item Restituiscono \texttt{ResponseEntity<DTO>} con codice HTTP esplicito
+\end{itemize}
+\vspace{1em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{Operazioni disponibili}
+\begin{itemize}\small
+  \item \texttt{POST } --- crea risorsa
+  \item \texttt{GET } --- legge risorsa
+  \item \texttt{PUT } --- aggiorna stato
+  \item \texttt{DELETE} --- elimina risorsa
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{Controllo degli accessi}
+\begin{itemize}\small
+  \item \texttt{CUSTOMER}: lettura e prenotazione
+  \item \texttt{EMPLOYEE}: gestione magazzino
+  \item \texttt{ADMIN}: operazioni privilegiate su tutti i moduli
+\end{itemize}
+\end{colorblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Controller --- Esempi di endpoint}
+  \framesubtitle{Backend}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{DELETE --- solo ADMIN}
+\begin{lstlisting}[language=Java]
+@DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<String>
+  deleteUser(
+    @PathVariable Long id){
+  userService.deleteUser(id);
+  return ResponseEntity.ok(
+    "User deleted");
+}
+\end{lstlisting}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{PUT --- ADMIN o EMPLOYEE}
+\begin{lstlisting}[language=Java]
+@PutMapping("/arrived/{id}")
+@PreAuthorize(
+  "hasRole('ADMIN') or "
+ +"hasRole('EMPLOYEE')")
+public ResponseEntity<String>
+  arrivedProduct(
+    @PathVariable Long id){
+  productService.arrivedProduct(id);
+  return ResponseEntity.ok("OK");
+}
+\end{lstlisting}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{DTO e Mapper}
+  \framesubtitle{Backend}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{colorblock}[white]{maincolor}{DTO --- Data Transfer Object}
+\begin{itemize}\small
+  \item Record Java immutabili
+  \item Gerarchia: \texttt{AbstractProductDTO}\\
+        $\hookrightarrow$ \texttt{GameDTO}, \texttt{ConsoleDTO}, \texttt{AccessoryDTO}
+  \item DTO compositi per foreign key\\
+        es.\ \texttt{InStoreProductWithGameDTO}
+\end{itemize}
+\end{colorblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Mapper --- esempio}
+\begin{lstlisting}[language=Java]
+public UserDTO toDTO(User user) {
+  if (user == null) return null;
+  return new UserDTO(
+    user.getId(),
+    user.getUsername(),
+    user.getFirstName(),
+    user.getLastName(),
+    user.getEmail(),
+    user.getRole()
+  );
+}
+\end{lstlisting}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+\small
+I controller non toccano mai le entit\`a JPA: tutta la conversione passa per i Mapper.
+\end{frame}
+
+% CAP 6 - CONSIDERAZIONI ARCHITETTURALI
+\begin{chapter}[assets/background_negative]{}{Considerazioni Architetturali}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\begin{frame}{Stack tecnologico --- Backend}
+  \framesubtitle{Considerazioni architetturali}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Java Spring Boot}
+\begin{itemize}\small
+  \item \textbf{Spring Web} --- controller RESTful
+  \item \textbf{Spring Data JPA} --- repository CRUD
+  \item \textbf{Spring Security} --- JWT + RBAC
+  \item \textbf{Java Mail Sender} --- notifiche email
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Annotazioni chiave}
+\begin{itemize}\small
+  \item \texttt{@Entity}, \texttt{@Table}, \texttt{@Id} --- mapping JPA
+  \item \texttt{@ManyToOne} / \texttt{@OneToMany} --- relazioni
+  \item \texttt{@GeneratedValue(IDENTITY)} --- PK auto
+  \item \texttt{@Service}, \texttt{@RestController}, \texttt{@Repository}
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{JPA Repositories --- query custom}
+  \framesubtitle{Considerazioni architetturali}
+\begin{block}{Esempio: ProductRepository}
+\begin{lstlisting}[language=Java]
+@Repository
+public interface ProductRepository
+        extends JpaRepository<Product, Long> {
+
+    @Query("SELECT id FROM Product WHERE "
+         + "customer != null AND arrived = false "
+         + "AND detail.id = ?1")
+    List<Long> getOrderedProductsByGameIdQuery(Long id);
+
+    @Query("SELECT id FROM Product WHERE "
+         + "detail.name = ?1 AND customer = null "
+         + "AND arrived = true")
+    List<Long> getProductsByNameQuery(String name);
+}
+\end{lstlisting}
+\end{block}
+\vspace{0.5em}
+\small
+Le query JPQL vengono scritte solo quando i metodi derivati non sono sufficienti.
+\end{frame}
+
+\begin{frame}{Database --- MySQL}
+  \framesubtitle{Considerazioni architetturali}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{assets/mysql}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{MySQL + Workbench}
+\begin{itemize}\small
+  \item RDBMS relazionale (Oracle)
+  \item JPA genera automaticamente \texttt{CREATE TABLE}
+  \item MySQL Workbench per ispezione e query manuali
+\end{itemize}
+\end{block}
+\vspace{0.8em}
+\small
+Le password sono visibili come hash BCrypt nella colonna \texttt{password}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Postman --- Testing delle API}
+  \framesubtitle{Considerazioni architetturali}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{assets/postman}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}
+  \item Ogni endpoint testato con Postman prima dell'integrazione frontend
+  \item Verifica dei codici HTTP (201 Created, 200 OK, 4xx per errori)
+  \item Header JWT inclusi nelle richieste protette
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{mailManager --- notifiche ai clienti}
+  \framesubtitle{Considerazioni architetturali}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{assets/email}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{Flusso}
+\begin{enumerate}\small
+  \item Dipendente registra l'arrivo
+  \item \texttt{ProductService} verifica prenotazioni attive
+  \item \texttt{EmailSenderService} apre connessione SMTP
+  \item \texttt{EmailController} invia l'email personalizzata
+\end{enumerate}
+\end{block}
+\vspace{0.8em}
+\small
+Trigger automatico: nessuna azione manuale richiesta.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rete privata --- Hamachi}
+  \framesubtitle{Considerazioni architetturali}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{assets/hamachi}
+\end{column}
+\begin{column}{0.52\textwidth}
+\textbf{Problema:} sviluppo collaborativo a 4 mani richiede un database condiviso.
+\vspace{1em}
+\begin{block}{Soluzione: LogMeIn Hamachi}
+\begin{itemize}\small
+  \item VPN privata tra i due computer di sviluppo
+  \item MySQL configurato sull'IP virtuale Hamachi (porta 3306)
+  \item Nessuna esposizione pubblica del database
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% CAP 7 - FRONTEND + OUTRO
+\begin{chapter}[assets/background_negative]{}{Frontend}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+\footlinecolor{maincolor}
+\begin{frame}{Stack tecnologico --- Frontend}
+  \framesubtitle{Frontend}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{React + Vite}
+\begin{itemize}\small
+  \item Componenti JSX modulari e riutilizzabili
+  \item Vite: avvio rapido + HMR in sviluppo
+  \item React Router per la navigazione
+  \item Axios per le chiamate HTTP al backend
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Bootstrap}
+\begin{itemize}\small
+  \item Layout responsive con \texttt{Container}, \texttt{Row}, \texttt{Col}
+  \item Tabelle, form e pulsanti con stile predefinito
+  \item Navbar per la navigazione
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{1.5em}
+\small
+La sessione \`e mantenuta lato client tramite \textbf{token JWT} nello stato dell'applicazione.
+\end{frame}
+
+\begin{frame}[fragile]{Services --- chiamate HTTP}
+   \framesubtitle{Frontend}
+\begin{block}{ProductService.js (estratto)}
+\begin{lstlisting}[language=Java]
+import axios from "axios";
+const REST_API_BASE_URL =
+    "http://localhost:8080/api/products";
+
+export const listProducts = () =>
+    axios.get(REST_API_BASE_URL + "/details");
+
+export const arrivedProduct = (id) =>
+    axios.put(REST_API_BASE_URL + "/arrived/" + id);
+\end{lstlisting}
+\end{block}
+\vspace{0.8em}
+\small
+Ogni \texttt{service.js} corrisponde a un controller backend.\\
+I componenti JSX li importano e gestiscono la risposta con \texttt{useState}/\texttt{useEffect}.
+\end{frame}
+
+\begin{frame}{Workflow --- Login e inventario}
+   \framesubtitle{Frontend}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{assets/login}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{enumerate}\small
+  \item Il dipendente inserisce le credenziali
+  \item Il backend restituisce un \textbf{token JWT}
+  \item Il frontend sblocca le sezioni riservate
+  \item Il cliente vede solo le sezioni pubbliche
+\end{enumerate}
+\vspace{1em}
+\small
+Ruoli diversi $\Rightarrow$ menu e voci differenti in \texttt{App.jsx}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Workflow --- Inventario prodotti}
+   \framesubtitle{Frontend}
+\begin{center}
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{assets/inventario}
+\end{center}
+\vspace{0.5em}
+\small
+Accessibile solo a \textbf{Dipendente} e \textbf{Amministratore}.\\
+Ogni riga mostra lo stato real-time: \texttt{IN TRANSITO}, \texttt{NON VENDUTO}, \texttt{VENDUTO}.
+\end{frame}
+
+\begin{frame}{Workflow --- Arrivo merce}
+   \framesubtitle{Frontend}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{assets/arrivo}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{enumerate}
+  \item Il dipendente inserisce l'ID del prodotto
+  \item Click su \textbf{CONFERMA ARRIVO}
+  \item \texttt{arrivedProduct(id)} invia una \texttt{PUT} al backend
+  \item Il backend aggiorna \texttt{arrived = true} nel DB
+  \item Se prenotato: \textbf{email automatica} al cliente
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{chapter}[assets/background_negative]{}{Conclusioni e Sviluppi Futuri}
+  \framesubtitle{RiecologGames}
+\end{chapter}
+
+% OUTRO
+\footlinecolor{}
+\begin{frame}{Conclusioni}
+   \framesubtitle{RiecologGames}
+\begin{columns}[T]
+\begin{column}{1\textwidth}
+\textbf{Obiettivi raggiunti}
+\begin{itemize}
+  \item Sistema RESTful completo e funzionante
+  \item Tre ruoli con interfacce dedicate
+  \item Sicurezza con JWT e RBAC
+  \item Notifiche email automatiche
+  \item Architettura 3-tier scalabile e manutenibile
+\end{itemize}
+\vspace{1em}
+\textbf{Possibili sviluppi futuri}
+\begin{itemize}
+  \item Deploy cloud (es.\ Docker + AWS)
+  \item Supporto multi-negozio con stock separati
+  \item App mobile React Native
+\end{itemize}
+\end{column}
+  
+
+\end{columns}
+\end{frame}
+
+\backmatter
+\end{document}

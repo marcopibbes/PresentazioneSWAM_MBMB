@@ -1,0 +1,33 @@
+\frametitle{Esempio di endpoint con RBAC}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{block}{DELETE — solo ADMIN}
+\begin{lstlisting}[language=Java]
+@DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<String>
+    deleteUser(@PathVariable Long id){
+  userService.deleteUser(id);
+  return ResponseEntity.ok(
+    "User deleted successfully");
+}
+\end{lstlisting}
+\end{block}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{block}{PUT — ADMIN o EMPLOYEE}
+\begin{lstlisting}[language=Java]
+@PutMapping("/arrived/{id}")
+@PreAuthorize("hasRole('ADMIN') or "
+            + "hasRole('EMPLOYEE')")
+public ResponseEntity<String>
+    arrivedProduct(
+        @PathVariable Long id){
+  productService.arrivedProduct(id);
+  return ResponseEntity.ok(
+    "Product registered");
+}
+\end{lstlisting}
+\end{block}
+\end{column}
+\end{columns}

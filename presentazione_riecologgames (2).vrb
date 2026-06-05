@@ -1,0 +1,19 @@
+\frametitle{Services --- chiamate HTTP}
+\framesubtitle{Frontend}
+\begin{block}{ProductService.js (estratto)}
+\begin{lstlisting}[language=Java]
+import axios from "axios";
+const REST_API_BASE_URL =
+    "http://localhost:8080/api/products";
+
+export const listProducts = () =>
+    axios.get(REST_API_BASE_URL + "/details");
+
+export const arrivedProduct = (id) =>
+    axios.put(REST_API_BASE_URL + "/arrived/" + id);
+\end{lstlisting}
+\end{block}
+\vspace{0.8em}
+\small
+Ogni \texttt{service.js} corrisponde a un controller backend.\\
+I componenti JSX li importano e gestiscono la risposta con \texttt{useState}/\texttt{useEffect}.
